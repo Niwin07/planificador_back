@@ -1,0 +1,38 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql" // Cambiamos esto a mysql
+  url      = env("DATABASE_URL")
+}
+
+// --- NUESTRAS TABLAS ---
+
+model PlanDeEstudio {
+  id                    String   @id @default(uuid()) // Genera un ID único alfanumérico
+  tituloMateria         String
+  contenidosSolicitados String   @db.Text // Usamos Text porque puede ser muy largo
+  fechaParcial          DateTime
+  fechaGeneracion       DateTime @default(now()) // Se pone la fecha de hoy automático
+  diasTotales           Int
+
+  // Relación: Un Plan tiene muchos "Días de Estudio"
+  cronograma            DiaDeEstudio[]
+}
+
+model DiaDeEstudio {
+  id               String   @id @default(uuid())
+  diaNumero        Int
+  fechaAsignada    DateTime
+  temasALeer       String   @db.Text // Lo guardamos como texto largo (ej: JSON o separado por comas)
+  paginasAsignadas String
+  horasEstimadas   Int
+  completado       Boolean  @default(false) // Por defecto arranca sin tildar
+
+  // Le decimos a quién pertenece este día
+  planId           String
+  plan             PlanDeEstudio @relation(fields: [planId], references: [id], onDelete: Cascade)
+}
